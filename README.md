@@ -22,8 +22,8 @@ Repository roles are fixed by
 
 The repos are intentionally not an exact mirror pair. Their different heads and
 historical runtime candidates do not create two valid release envelopes.
-Protected release, image-publication, and security-runner workflows are absent
-here. The remaining workflow can only prove the noncanonical posture.
+GitHub Actions workflows are absent. Repository-role verification runs locally;
+this checkout can never produce deployment authority.
 
 ## What is in this repo
 

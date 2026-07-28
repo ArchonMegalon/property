@@ -36,17 +36,14 @@ EXPECTED_POLICY = {
         "allow_legacy_release_manifest": False,
         "allow_legacy_release_workflows": False,
         "canonical_may_require_legacy_runtime": False,
+        "github_actions_release_authority": False,
+        "release_proof_plane": "local_docker_operator_receipts",
         "require_distinct_repositories": True,
     },
     "product": "PropertyQuarry",
     "schema": "propertyquarry.repository_role_policy.v1",
 }
-FORBIDDEN_RELEASE_WORKFLOWS = (
-    Path(".github/workflows/smoke-runtime.yml"),
-    Path(".github/workflows/propertyquarry-publish-runtime-images.yml"),
-    Path(".github/workflows/propertyquarry-security-runner-bootstrap.yml"),
-)
-ALLOWED_WORKFLOW = Path(".github/workflows/propertyquarry-noncanonical.yml")
+NO_GITHUB_ACTIONS_MARKER = Path(".github/NO_GITHUB_ACTIONS.md")
 
 
 class RoleError(RuntimeError):
@@ -114,11 +111,20 @@ def audit(root: Path = ROOT, *, require_clean: bool = False) -> dict[str, object
         failures.append("legacy_manifest_tombstone_missing")
     if "ArchonMegalon/propertyquarry" not in manifest:
         failures.append("canonical_repository_pointer_missing")
-    for path in FORBIDDEN_RELEASE_WORKFLOWS:
-        if (root / path).exists():
-            failures.append(f"legacy_release_workflow_present:{path}")
-    if not (root / ALLOWED_WORKFLOW).is_file():
-        failures.append("legacy_noncanonical_workflow_missing")
+    workflows = root / ".github" / "workflows"
+    if workflows.is_symlink():
+        failures.append("github_actions_workflow_directory_symlink")
+    elif workflows.exists():
+        if not workflows.is_dir():
+            failures.append("github_actions_workflow_path_not_directory")
+        else:
+            for entry in sorted(workflows.iterdir(), key=lambda item: item.name):
+                if entry.suffix.lower() in {".yml", ".yaml"}:
+                    failures.append(
+                        f"github_actions_workflow_present:{entry.relative_to(root)}"
+                    )
+    if not (root / NO_GITHUB_ACTIONS_MARKER).is_file():
+        failures.append("no_github_actions_marker_missing")
     clean = not bool(
         _git(
             root,
@@ -144,6 +150,8 @@ def audit(root: Path = ROOT, *, require_clean: bool = False) -> dict[str, object
         "head_sha": _git(root, "rev-parse", "--verify", "HEAD^{commit}"),
         "clean": clean,
         "policy_path": POLICY_PATH.as_posix(),
+        "release_proof_plane": "local_docker_operator_receipts",
+        "github_actions_release_authority": False,
         "network_freshness_proven": False,
         "passed": not unique_failures,
         "failures": unique_failures,

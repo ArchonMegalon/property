@@ -69,88 +69,28 @@ def test_repo_isolation_quarantines_inherited_docs() -> None:
         assert entry in doc
 
 
-def test_property_release_gates_include_phase_and_master_regressions() -> None:
+def test_legacy_property_release_gate_fails_closed() -> None:
     script = _read("scripts/property_release_gates.sh")
 
     for required in (
-        "tests/test_propertyquarry_phase1_exit_gate.py",
-        "tests/test_propertyquarry_phase2_exit_gate.py",
-        "tests/test_propertyquarry_phase3_exit_gate.py",
-        "tests/test_propertyquarry_phase4_exit_gate.py",
-        "tests/test_propertyquarry_phase5_exit_gate.py",
-        "tests/test_propertyquarry_phase6_exit_gate.py",
-        "tests/test_propertyquarry_phase7_exit_gate.py",
-        "tests/test_propertyquarry_master_regression_gate.py",
-        "tests/test_propertyquarry_tester_gold_gate.py",
-        "tests/e2e/test_propertyquarry_phase_regression_browser.py",
-        "tests/e2e/test_propertyquarry_packet_engagement_browser.py",
-        "tests/e2e/test_propertyquarry_feedback_browser.py",
-        "tests/e2e/test_propertyquarry_summary_artifacts_browser.py",
-        "tests/e2e/test_propertyquarry_packet_publishing_browser.py",
-        "tests/e2e/test_propertyquarry_timeline_browser.py",
-        "tests/e2e/test_propertyquarry_commercial_optimization_browser.py",
-        "tests/e2e/test_propertyquarry_flagship_flow.py",
-        "tests/e2e/test_propertyquarry_public_tour_browser.py",
-        "scripts/check_property_release_hygiene.py",
-        "scripts/check_property_public_tour_manifest_contract.py",
-        "scripts/check_property_furniture_style_contract.py",
-        "scripts/check_property_bts_methodology_contract.py",
-        "scripts/check_property_tour_delivery_contract.py",
-        "scripts/verify_property_tour_controls.py",
-        "scripts/check_property_surface_accessibility.py",
-        "scripts/propertyquarry_authenticated_performance_smoke.py",
-        "scripts/propertyquarry_repair_fleet_canary.py",
-        "scripts/property_live_provider_smoke.py",
-        "scripts/propertyquarry_gold_status.py",
-        "_completion/repair/propertyquarry-repair-canary-release-gate.json",
-        "_completion/provider_smoke/release-gate-provider-matrix.json",
-        "_completion/furniture_styles/property-furniture-style-contract-release-gate.json",
-        "_completion/bts_methodology/property-bts-methodology-contract-release-gate.json",
-        "_completion/tour_delivery/property-tour-delivery-contract-release-gate.json",
-        "_completion/property_gold_status/release-gate.json",
+        "RELEASE AUTHORITY DISABLED",
+        "noncanonical verifier-only repository",
+        "Refusing PropertyQuarry release gates",
+        "https://github.com/ArchonMegalon/propertyquarry",
     ):
         assert required in script
 
 
-def test_property_release_workflow_runs_the_gold_gate_bundle() -> None:
-    workflow = _read(".github/workflows/smoke-runtime.yml")
+def test_legacy_repo_has_no_release_workflow_or_gold_gate_bundle() -> None:
     release_gate = _read("scripts/property_release_gates.sh")
-
-    for required in (
-        "push:",
-        "pull_request:",
-        "workflow_dispatch:",
-        "property-security-posture:",
-        "security-static:",
-        "propertyquarry-browser-contracts:",
-        "product-browser-e2e:",
-        "browser-engine: [chromium, firefox, webkit]",
-        "test_propertyquarry_flagship_operating_loop_in_browser",
-        "propertyquarry-live-release-gates:",
-        "PROPERTYQUARRY_LIVE_MOBILE_REQUIRED_BROWSER_ENGINES: chromium,firefox,webkit",
-        "exec /bin/bash --noprofile --norc -p scripts/propertyquarry_live_release_gates.sh",
-        "smoke-runtime-api:",
-        "smoke-runtime-postgres:",
-        "postgres-runtime-contracts:",
-    ):
-        assert required in workflow
-    assert workflow.count(
-        "shell: /bin/bash --noprofile --norc -p -e -u -o pipefail {0}"
-    ) == 2
-    for required in (
-        "tests/test_dossier_writer.py",
-        "tests/test_dadan_video_request_workflow.py",
-        "tests/test_property_media_factory.py",
-        "tests/test_premium_dossier_contracts.py",
-        "tests/test_public_rybbit.py",
-        "tests/test_telegram_delivery_service.py",
-        "tests/test_property_live_public_smoke.py",
-        "tests/test_property_live_provider_smoke.py",
-        "PROPERTYQUARRY_VISUAL_WATCH_URL",
-        "scripts/propertyquarry_visual_watch.py",
-        "PROPERTYQUARRY_VISUAL_WATCH_MOBILE_VIEWPORT",
-    ):
-        assert required in release_gate
+    workflows = ROOT / ".github" / "workflows"
+    assert not workflows.exists() or not any(
+        path.suffix.lower() in {".yml", ".yaml"}
+        for path in workflows.iterdir()
+    )
+    assert "exit 2" in release_gate
+    assert "pytest" not in release_gate
+    assert "docker compose" not in release_gate
 
 
 def test_property_security_posture_blocks_public_tour_render_time_research() -> None:

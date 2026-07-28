@@ -12,7 +12,7 @@ The retained historical runtime surface is intentionally narrow:
 - `docker-compose.property-legacy-edge.yml` only when an intentional legacy edge alias is still required
 - `ea/Dockerfile.property`
 - `config/`, `docs/`, `scripts/`, and `tests/` that are property-facing
-- `.github/workflows/propertyquarry-noncanonical.yml`
+- `.github/NO_GITHUB_ACTIONS.md`
 
 The extraction still carries inherited archives from the broader EA and Chummer work. These are not part of the PropertyQuarry runtime path and must not be referenced by the property compose file, hardened Dockerfile, or property release gates:
 
@@ -48,8 +48,8 @@ authority:
 
 The repos are not required to have equal commits or trees. A different legacy
 head is expected and is never a second candidate. This repository must not
-contain canonical release-manifest markers or the protected release,
-security-runner-bootstrap, or image-publication workflows.
+contain canonical release-manifest markers, GitHub Actions workflows, or local
+Docker deployment authority.
 
 Verify the local role without making a network-freshness claim:
 
@@ -67,6 +67,6 @@ claims byte-exact mirror status.
 ## Release-control status
 
 Release and deployment entrypoints in this checkout fail closed with a pointer
-to the canonical repository. The single allowed workflow verifies only that
+to the canonical repository. The local role verifier checks only that
 this posture has not regressed. No receipt from this repository is production
 launch evidence.

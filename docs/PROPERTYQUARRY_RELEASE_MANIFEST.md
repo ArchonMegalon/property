@@ -17,14 +17,13 @@ runtime mirror. Only the canonical repository may contain the marked
 PropertyQuarry release-manifest JSON authority consumed by release tooling.
 
 The shared role policy is
-`config/release/propertyquarry_repository_role.v1.json`. The only supported
-workflow in this repository verifies that:
+`config/release/propertyquarry_repository_role.v1.json`. The local verifier
+checks that:
 
 - this checkout is `ArchonMegalon/property`;
 - its role is `legacy`;
 - release authority is `false`;
-- no protected release, security-runner bootstrap, or image-publication
-  workflow is present; and
+- no GitHub Actions workflow or local deployment authority is present; and
 - no canonical release-manifest authority markers are present.
 
 Any tool that requires a canonical PropertyQuarry manifest must fail closed in

@@ -49,7 +49,7 @@ def _legacy_fixture(tmp_path: Path) -> Path:
     for relative in (
         "config/release/propertyquarry_repository_role.v1.json",
         "docs/PROPERTYQUARRY_RELEASE_MANIFEST.md",
-        ".github/workflows/propertyquarry-noncanonical.yml",
+        ".github/NO_GITHUB_ACTIONS.md",
     ):
         destination = repo / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -73,6 +73,8 @@ def test_shared_policy_assigns_one_distinct_authority() -> None:
     assert policy["canonical"]["repository"] != policy["legacy"]["repository"]
     assert policy["policy"]["allow_legacy_release_manifest"] is False
     assert policy["policy"]["allow_legacy_release_workflows"] is False
+    assert policy["policy"]["github_actions_release_authority"] is False
+    assert policy["policy"]["release_proof_plane"] == "local_docker_operator_receipts"
 
 
 def test_compatibility_contract_is_not_self_referential() -> None:
@@ -90,9 +92,15 @@ def test_legacy_repo_has_tombstone_and_no_release_workflows() -> None:
     assert "<!-- propertyquarry-release-manifest-json:start -->" not in manifest
     assert "<!-- propertyquarry-release-manifest-json:end -->" not in manifest
     assert all(not path.exists() for path in FORBIDDEN_WORKFLOWS)
-    assert (
-        ROOT / ".github" / "workflows" / "propertyquarry-noncanonical.yml"
-    ).is_file()
+    workflows = ROOT / ".github" / "workflows"
+    assert not workflows.exists() or not any(
+        path.suffix.lower() in {".yml", ".yaml"}
+        for path in workflows.iterdir()
+    )
+    marker = (ROOT / ".github" / "NO_GITHUB_ACTIONS.md").read_text(
+        encoding="utf-8"
+    )
+    assert "local Docker operator" in marker
 
 
 def test_legacy_role_gate_emits_non_authoritative_receipt(tmp_path: Path) -> None:
@@ -124,6 +132,8 @@ def test_legacy_role_gate_emits_non_authoritative_receipt(tmp_path: Path) -> Non
     assert receipt["role"] == "legacy"
     assert receipt["release_authority"] is False
     assert receipt["canonical_repository"] == "ArchonMegalon/propertyquarry"
+    assert receipt["release_proof_plane"] == "local_docker_operator_receipts"
+    assert receipt["github_actions_release_authority"] is False
     assert receipt["network_freshness_proven"] is False
 
 
