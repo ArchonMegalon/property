@@ -1,14 +1,29 @@
 # PropertyQuarry
 
-PropertyQuarry is a standalone property discovery product: cross-platform search, ranking, research packets, hosted review pages, feedback learning, and paid research tiers.
+> **NONCANONICAL / RELEASE AUTHORITY DISABLED**
+>
+> This historical repository is retained only as a verifier and migration
+> reference. The sole canonical PropertyQuarry source and release repository is
+> [`ArchonMegalon/propertyquarry`](https://github.com/ArchonMegalon/propertyquarry).
+> Do not build, publish, deploy, or make Gold claims from this checkout.
 
-This repository now contains the runnable product runtime that had previously lived inside the broader EA codebase. The goal of this repo is not a docs mirror. It is the source of truth for the PropertyQuarry app, tests, deployment scripts, and branded public surfaces.
+PropertyQuarry is a standalone property discovery product: cross-platform
+search, ranking, research packets, hosted review pages, feedback learning, and
+paid research tiers. The code retained here describes an earlier extraction and
+is not a current release candidate.
 
 ## Repository authority
 
-[`ArchonMegalon/property`](https://github.com/ArchonMegalon/property) is the sole canonical PropertyQuarry source and release repository. [`ArchonMegalon/propertyquarry`](https://github.com/ArchonMegalon/propertyquarry) is a byte-exact, non-advancing mirror: it may accept only the canonical commit through the governed mirror-sync path, must never contain an independent commit, and must never advance ahead of canonical `main`. A lagging, ahead, divergent, same-tree/different-commit, or independently modified mirror is release-blocking rather than an alternate release envelope.
+Repository roles are fixed by
+`config/release/propertyquarry_repository_role.v1.json`:
 
-The canonical release graph structurally gates `propertyquarry-release-v2` on the same-run `propertyquarry-security-bootstrap-attestation` job. The release job requires that dependency to succeed and binds its attestation SHA-256, bootstrap run ID, and artifact digest before requesting protected preflight. The separate manual bootstrap workflow additionally records exact protected-runner consumption, but neither a bootstrap artifact nor its consumption receipt is standalone release authority; production remains blocked until every other candidate-bound launch and protected-live gate also passes.
+- `ArchonMegalon/propertyquarry`: canonical, release authority enabled.
+- `ArchonMegalon/property`: legacy verifier only, release authority disabled.
+
+The repos are intentionally not an exact mirror pair. Their different heads and
+historical runtime candidates do not create two valid release envelopes.
+Protected release, image-publication, and security-runner workflows are absent
+here. The remaining workflow can only prove the noncanonical posture.
 
 ## What is in this repo
 
@@ -33,9 +48,11 @@ Emailit requires the sender domain to be verified before `property@propertyquarr
 
 The repo defaults to the PropertyQuarry brand even on non-production hostnames.
 
-## EA Release Governance Notes
+## Historical EA Release Governance Notes
 
-This runtime still carries the EA flagship release-readiness and operator gate contracts. Reference points:
+The retained runtime still carries historical EA flagship release-readiness and
+operator gate contracts for migration/reference purposes. They do not grant
+release authority in this repository. Reference points:
 
 - EA product surface canon: `.codex-design/ea/START_HERE.md` and `.codex-design/ea/SURFACE_DESIGN_SYSTEM.md`
 - EA flagship truth plane: `.codex-design/repo/EA_FLAGSHIP_TRUTH_PLANE.md`
@@ -43,7 +60,7 @@ This runtime still carries the EA flagship release-readiness and operator gate c
 - EA flagship generated receipt: `.codex-design/product/EA_FLAGSHIP_RELEASE_GATE.generated.json`
 - Materializer: `scripts/materialize_ea_flagship_release_gate.py`
 
-Operator parity and release gate shortcuts:
+Historical operator parity and release gate shortcuts:
 
 - `make verify-flagship-release-readiness` for flagship release-readiness verification
 - `make verify-generated-release-artifacts-clean` for generated release artifact cleanliness
@@ -72,7 +89,8 @@ The inherited operator command surface remains available for release and support
 - `make docs-verify` is the documentation-verification alias.
 - `make release-docs` runs the documentation and usage checks that precede release preflight.
 - `make all-local` is the lighter local readiness pass; `make release-preflight` is the source/local preflight and does not make a live-runtime or disaster-recovery claim.
-- `make propertyquarry-release-preflight` is the explicit full operator gate. It runs the source/local preflight and then the PropertyQuarry release gates, which require release-bound DR receipts and authenticated live-runtime inputs and write verification receipts under `_completion/`.
+- `make propertyquarry-release-preflight` is deliberately blocked by the
+  noncanonical role guard. Run release preflight only from the canonical repo.
 - `bash scripts/operator_summary.sh --help` documents smoke, readiness, CI parity, release/support, and task-archive shortcuts.
 
 Endpoint/version/OpenAPI helper scripts also expose `--help`: `scripts/list_endpoints.sh`, `scripts/version_info.sh`, `scripts/export_openapi.sh`, `scripts/diff_openapi.sh`, and `scripts/prune_openapi.sh`.
